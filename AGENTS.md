@@ -83,6 +83,7 @@ The apps never call last.fm directly. `LastfmService` calls `https://api.lastfms
 - The API key is the `LASTFM_KEY` secret on the script in the Bunny dashboard. **Never** put it in the repo or the frontend.
 - The script only forwards an allowlist of methods and parameters, and only for an allowlist of origins (both production domains and `localhost:4200`/`4201`). A new last.fm call from the frontend needs its method and parameters added there.
 - The script is a single file without a build step (Deno-style `npm:` imports); keep it that way.
+- Self-hosted deployments override the proxy URL with a `<meta name="lastfm-api-url">` tag, which `LastfmService` reads. The Docker image adds that tag at build time and serves its own `/2.0/` proxy from nginx (`docker/default.conf.template`) with the `LASTFM_KEY` it is started with. That proxy forwards any last.fm method, so it needs no change for a new call.
 
 When touching import/export, the `Export` shape in `model.ts` is the on-disk contract — changing it breaks users' saved files.
 

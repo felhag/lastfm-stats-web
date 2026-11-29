@@ -11,11 +11,16 @@ A small project to show some additional statistics for last.fm and spotify:
 - import/export
 
 ## 🚀 Run locally
+
+⚠️ Requires last.fm pro
+- Create your own [last.fm API key](https://www.last.fm/api/account/create).
+
 ```
 docker build -t lastfm-stats .
-docker run -p 4200:4200 lastfm-stats
+docker run -p 4200:4200 -e LASTFM_KEY=<your-api-key> lastfm-stats
 ```
-This will serve lastfm-stats on http://localhost:4200
+
+For spotify-stats, add `--build-arg PROJECT=spotify-stats` to `docker build`.
 
 ## 🔨 Development
 

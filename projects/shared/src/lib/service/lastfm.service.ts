@@ -1,5 +1,5 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Service, inject } from '@angular/core';
+import { DOCUMENT, Service, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { User } from '../app/model';
 
@@ -45,9 +45,11 @@ export interface RecentTracksParams {
 
 @Service()
 export class LastfmService {
-  private readonly API = 'https://api.lastfmstats.com/2.0/';
-
   private readonly http = inject(HttpClient);
+
+  /** Self-hosted deployments can point the app at their own proxy with a `lastfm-api-url` meta tag. */
+  private readonly API = inject(DOCUMENT).querySelector('meta[name="lastfm-api-url"]')?.getAttribute('content')?.trim()
+    || 'https://api.lastfmstats.com/2.0/';
 
   getRecentTracks(params: RecentTracksParams): Observable<LfmRecentTracksResponse> {
     const httpParams = this.params()
