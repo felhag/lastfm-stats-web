@@ -51,6 +51,10 @@ pnpm run both
 This will serve lastfm-stats on http://localhost:4200/ and spotify-stats on http://localhost:4201/
 
 ## 🐛 Changelog
+8.2 (29-11-2026)
+- added cache headers to proxy
+- fixed docker build ([#118][i118])
+
 8.1 (21-11-2026)
 - added toggle for sanitization ([#92][i92], pr by [digernes](https://github.com/digernes), [husubtw](https://github.com/husubtw))
 - added backend proxy 
@@ -405,3 +409,4 @@ This will serve lastfm-stats on http://localhost:4200/ and spotify-stats on http
 [i109]: https://github.com/felhag/lastfm-stats-web/issues/109
 [i111]: https://github.com/felhag/lastfm-stats-web/issues/111
 [i116]: https://github.com/felhag/lastfm-stats-web/issues/116
+[i118]: https://github.com/felhag/lastfm-stats-web/issues/118

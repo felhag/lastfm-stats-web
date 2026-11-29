@@ -1,6 +1,6 @@
-FROM node:24-alpine AS build
+FROM node:26-alpine AS build
 ARG PROJECT=lastfm-stats
-RUN npm install -g pnpm@11
+RUN npm install -g pnpm@12
 WORKDIR /usr/src/app
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./

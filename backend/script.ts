@@ -1,4 +1,4 @@
-import * as BunnySDK from "npm:@bunny.net/edgescript-sdk@0.12.1";
+import * as BunnySDK from "npm:@bunny.net/edgescript-sdk@0.13.0";
 import process from "node:process";
 
 /**
