@@ -21,6 +21,16 @@ COPY --chmod=755 <<'EOF' /docker-entrypoint.d/99-urls.sh
 echo "  ➜  Local:   http://localhost:4200/"
 echo "  ➜  Network: http://$(hostname -i):4200/"
 EOF
+# lastfm-stats can't load anything without a key; spotify-stats only uses it for artist info.
+ENV PROJECT=${PROJECT}
+COPY --chmod=755 <<'EOF' /docker-entrypoint.d/10-lastfm-key.envsh
+if [ "$PROJECT" = lastfm-stats ] && [ -z "$LASTFM_KEY" ]; then
+  echo "LASTFM_KEY is required: docker run -e LASTFM_KEY=<your-api-key> ..." >&2
+  exit 1
+fi
+# nginx fails to start when the variable in its config template is not set at all.
+export LASTFM_KEY="${LASTFM_KEY:-}"
+EOF
 COPY docker/default.conf.template /etc/nginx/templates/
 COPY --from=build /usr/src/app/dist/${PROJECT}/browser /usr/share/nginx/html
 EXPOSE 4200

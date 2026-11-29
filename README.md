@@ -20,7 +20,11 @@ docker build -t lastfm-stats .
 docker run -p 4200:4200 -e LASTFM_KEY=<your-api-key> lastfm-stats
 ```
 
-For spotify-stats, add `--build-arg PROJECT=spotify-stats` to `docker build`.
+For spotify-stats use:
+```
+docker build -t spotify-stats --build-arg PROJECT=spotify-stats .
+docker run -p 4200:4200 spotify-stats
+```
 
 ## 🔨 Development
 
