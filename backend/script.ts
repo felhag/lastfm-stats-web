@@ -25,20 +25,49 @@ const METHODS: Record<string, string[]> = {
   "artist.getinfo": ["artist", "autocorrect"],
 };
 
+/**
+ * How long Bunny's CDN may cache a successful response, per method (lowercase), in seconds. Recent tracks
+ * are left out on purpose: every load sends its own `to` timestamp, so those URLs never repeat.
+ */
+const CACHE_SECONDS: Record<string, number> = {
+  "artist.getinfo": 7 * 24 * 60 * 60,
+  "user.getinfo": 10 * 60,
+};
+
 const MAX_PAGE_SIZE = 1000;
 
-function respond(status: number, body: BodyInit | null, origin: string | null, contentType = "application/json"): Response {
-  const headers = new Headers({
-    "Cache-Control": "no-store",
-    "Vary": "Origin",
-  });
+/**
+ * A response with a maxAge is cached by the CDN and shared between all origins, because the cache key does
+ * not include the Origin header. It therefore allows any origin instead of echoing the requesting one, which
+ * would break CORS for the other apps. Cache hits never reach this script, so they skip the origin check
+ * anyway; that's acceptable for public last.fm data that doesn't spend any of the API key's quota.
+ */
+function respond(status: number, body: BodyInit | null, origin: string | null, contentType = "application/json", maxAge = 0): Response {
+  const headers = new Headers();
+  if (maxAge > 0) {
+    headers.set("Cache-Control", `public, max-age=${maxAge}`);
+    headers.set("Access-Control-Allow-Origin", "*");
+  } else {
+    headers.set("Cache-Control", "no-store");
+    headers.set("Vary", "Origin");
+    if (origin) {
+      headers.set("Access-Control-Allow-Origin", origin);
+    }
+  }
   if (body !== null) {
     headers.set("Content-Type", contentType);
   }
-  if (origin) {
-    headers.set("Access-Control-Allow-Origin", origin);
-  }
   return new Response(body, {status, headers});
+}
+
+/** last.fm sometimes reports errors with a 200 status, so the body decides whether a response may be cached. */
+function isLastfmError(body: string): boolean {
+  try {
+    const parsed = JSON.parse(body);
+    return typeof parsed !== "object" || parsed === null || "error" in parsed;
+  } catch {
+    return true;
+  }
 }
 
 function error(status: number, message: string, origin: string | null): Response {
@@ -97,7 +126,13 @@ BunnySDK.net.http.serve(async (request: Request): Promise<Response> => {
   try {
     // Status and body are passed through untouched: the apps rely on last.fm's own error responses.
     const response = await fetch(upstream, {headers: {"Accept": "application/json"}});
-    return respond(response.status, response.body, origin, response.headers.get("Content-Type") ?? "application/json");
+    const contentType = response.headers.get("Content-Type") ?? "application/json";
+    const maxAge = CACHE_SECONDS[method.toLowerCase()] ?? 0;
+    if (maxAge === 0 || !response.ok) {
+      return respond(response.status, response.body, origin, contentType);
+    }
+    const body = await response.text();
+    return respond(response.status, body, origin, contentType, isLastfmError(body) ? 0 : maxAge);
   } catch {
     return error(502, "Could not reach last.fm", origin);
   }
